@@ -8,7 +8,7 @@ async function main() {
   console.log('Using account:', deployer.address);
 
   // Contract address
-  const contractAddress = '0x610178dA211FEF7D417bC0e6FeD39F05609AD788';
+  const contractAddress = '0x0165878A594ca255338adfa4d48449f69242Eb8F';
 
   // User's producer account
   const producerAddress = '0xa0Ee7A142d267C1f36714E4a8F75612F20a79720';

@@ -11,6 +11,7 @@ import {
   Shield,
   Plus,
   RefreshCw,
+  Award,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -21,6 +22,7 @@ import { ContractService, GHCBatch } from '@/lib/contractService';
 import { useRouter } from 'next/navigation';
 import RoleManagement from '@/components/RoleManagement';
 import GovernanceActions from '@/components/GovernanceActions';
+import CertificationActions from '@/components/CertificationActions';
 import TransferCredits from '@/components/TransferCredits';
 import RetireCredits from '@/components/RetireCredits';
 import { getContractAddress } from '@/lib/config';
@@ -343,6 +345,16 @@ export default function Dashboard() {
                   </Button>
                 )}
 
+                {isCertifier && (
+                  <Button
+                    className="bg-blue-600 hover:bg-blue-700 rounded-xl"
+                    onClick={() => setSelectedAction('certification')}
+                  >
+                    <Award className="w-4 h-4 mr-2" />
+                    Grant Certification
+                  </Button>
+                )}
+
                 {/* Transfer - Available for all users with credits */}
                 <Button
                   variant="outline"
@@ -408,7 +420,7 @@ export default function Dashboard() {
                   <strong>Info:</strong> Only Governance users can issue new
                   credits.
                   {isCertifier &&
-                    ' As a Certifier, you can verify and manage existing credits.'}
+                    ' As a Certifier, you can grant certifications to producers based on their credit holdings.'}
                   {isProducer &&
                     ' As a Producer, you can transfer and retire your credits.'}
                 </p>
@@ -508,6 +520,21 @@ export default function Dashboard() {
           </Card>
         )}
 
+        {/* Certification Actions Section - Only visible to Certifier users */}
+        {contractService && isCertifier && (
+          <Card className="glass-card border-border/50 mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Award className="w-5 h-5 text-blue-400" />
+                <span>Certification Actions</span>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <CertificationActions contractService={contractService} />
+            </CardContent>
+          </Card>
+        )}
+
         {/* Role Management Section - Only visible to Governance users */}
         {contractService && isGovernance && (
           <Card className="glass-card border-border/50 mb-8">
@@ -553,6 +580,8 @@ export default function Dashboard() {
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="text-lg font-semibold">
                     {selectedAction === 'issue' && 'Issue Credits'}
+                    {selectedAction === 'certification' &&
+                      'Grant Certification'}
                     {selectedAction === 'transfer' && 'Transfer Credits'}
                     {selectedAction === 'retire' && 'Retire Credits'}
                   </h3>
@@ -579,6 +608,30 @@ export default function Dashboard() {
                   <div className="text-center py-8">
                     <p className="text-red-400">
                       Access Denied: Only Governance users can issue credits.
+                    </p>
+                    <p className="text-sm text-muted-foreground mt-2">
+                      Current roles: {userRoles.join(', ') || 'None'}
+                    </p>
+                    <Button
+                      variant="outline"
+                      onClick={() => setSelectedAction(null)}
+                      className="mt-4"
+                    >
+                      Close
+                    </Button>
+                  </div>
+                ) : null}
+
+                {/* Certification - Only for Certifier users */}
+                {selectedAction === 'certification' &&
+                contractService &&
+                isCertifier ? (
+                  <CertificationActions contractService={contractService} />
+                ) : selectedAction === 'certification' ? (
+                  <div className="text-center py-8">
+                    <p className="text-red-400">
+                      Access Denied: Only Certifier users can grant
+                      certifications.
                     </p>
                     <p className="text-sm text-muted-foreground mt-2">
                       Current roles: {userRoles.join(', ') || 'None'}

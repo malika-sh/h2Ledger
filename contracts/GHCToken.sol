@@ -52,10 +52,10 @@ contract GHCToken is ERC1155, AccessControl {
     // Certification system
     enum CertificationGrade { A, B, C, D }
     
-    uint256 public constant GRADE_A_THRESHOLD = 100000; // 100k+ credits
-    uint256 public constant GRADE_B_THRESHOLD = 50000;  // 50k-99k credits
-    uint256 public constant GRADE_C_THRESHOLD = 10000;  // 10k-49k credits
-    uint256 public constant GRADE_D_THRESHOLD = 1000;   // 1k-9k credits
+    uint256 public constant GRADE_A_THRESHOLD = 10000;
+    uint256 public constant GRADE_B_THRESHOLD = 5000;  
+    uint256 public constant GRADE_C_THRESHOLD = 1000;  
+    uint256 public constant GRADE_D_THRESHOLD = 500;   
     
     struct Certification {
         uint256 id;

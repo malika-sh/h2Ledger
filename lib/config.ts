@@ -1,7 +1,7 @@
 // Contract Configuration
 export const CONFIG = {
   // Contract address - update this after each deployment
-  CONTRACT_ADDRESS: '0x610178dA211FEF7D417bC0e6FeD39F05609AD788',
+  CONTRACT_ADDRESS: '0x0165878A594ca255338adfa4d48449f69242Eb8F',
 
   // Network Configuration
   CHAIN_ID: 31337,

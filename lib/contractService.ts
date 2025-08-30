@@ -539,4 +539,51 @@ export class ContractService {
       throw error;
     }
   }
+
+  // Certification methods
+  async issueCertification(producerAddress: string, description: string): Promise<string> {
+    if (!this.contract) throw new Error('Contract not initialized');
+
+    try {
+      const tx = await this.contract.issueCertification(producerAddress, description);
+      const receipt = await tx.wait();
+      return receipt.hash;
+    } catch (error) {
+      console.error('Error issuing certification:', error);
+      throw error;
+    }
+  }
+
+  async getCertification(certificationId: number): Promise<any> {
+    if (!this.contract) throw new Error('Contract not initialized');
+
+    try {
+      return await this.contract.getCertification(certificationId);
+    } catch (error) {
+      console.error('Error getting certification:', error);
+      throw error;
+    }
+  }
+
+  async getProducerCertifications(producerAddress: string): Promise<number[]> {
+    if (!this.contract) throw new Error('Contract not initialized');
+
+    try {
+      return await this.contract.getProducerCertifications(producerAddress);
+    } catch (error) {
+      console.error('Error getting producer certifications:', error);
+      throw error;
+    }
+  }
+
+  async getCertifierIssuedCertifications(certifierAddress: string): Promise<number[]> {
+    if (!this.contract) throw new Error('Contract not initialized');
+
+    try {
+      return await this.contract.getCertifierIssuedCertifications(certifierAddress);
+    } catch (error) {
+      console.error('Error getting certifier issued certifications:', error);
+      throw error;
+    }
+  }
 }
