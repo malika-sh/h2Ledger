@@ -49,11 +49,38 @@ contract GHCToken is ERC1155, AccessControl {
     mapping(uint256 => Batch) public batches;
     uint256 public batchCounter;
     
+    // Certification system
+    enum CertificationGrade { A, B, C, D }
+    
+    uint256 public constant GRADE_A_THRESHOLD = 100000; // 100k+ credits
+    uint256 public constant GRADE_B_THRESHOLD = 50000;  // 50k-99k credits
+    uint256 public constant GRADE_C_THRESHOLD = 10000;  // 10k-49k credits
+    uint256 public constant GRADE_D_THRESHOLD = 1000;   // 1k-9k credits
+    
+    struct Certification {
+        uint256 id;
+        address producer;
+        address certifier;
+        CertificationGrade grade;
+        uint256 totalCredits;
+        uint256 issuanceDate;
+        string description;
+        bool isActive;
+        bool exists;
+    }
+    
+    mapping(uint256 => Certification) public certifications;
+    mapping(address => uint256[]) public producerCertifications;
+    mapping(address => uint256[]) public certifierIssuedCertifications;
+    uint256 public certificationCounter;
+    
     // Events
     event BatchCreated(uint256 indexed batchId, uint256 tokenType, uint256 quantity, address indexed issuer);
     event TokensMinted(uint256 indexed batchId, uint256 quantity, address indexed to);
     event TokensTransferred(uint256 indexed batchId, uint256 quantity, address indexed from, address indexed to);
     event TokensRetired(uint256 indexed batchId, uint256 quantity, address indexed from);
+    event CertificationIssued(uint256 indexed certificationId, address indexed producer, address indexed certifier, CertificationGrade grade, uint256 totalCredits);
+    event CertificationRevoked(uint256 indexed certificationId, address indexed producer, address indexed certifier);
     
     constructor() ERC1155("") {
         _baseURI = "https://api.h2ledger.com/metadata/";
@@ -73,6 +100,7 @@ contract GHCToken is ERC1155, AccessControl {
         _grantRole(CERTIFIER_ROLE, 0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc);
         
         // Grant producer role to test accounts
+        _grantRole(PRODUCER_ROLE, 0xa0Ee7A142d267C1f36714E4a8F75612F20a79720); // User's producer account
         _grantRole(PRODUCER_ROLE, 0x976EA74026E726554dB657fA54763abd0C3a0aa9);
         _grantRole(PRODUCER_ROLE, 0x14dC79964da2C08b23698B3D3cc7Ca32193d9955);
         _grantRole(PRODUCER_ROLE, 0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f);
@@ -176,30 +204,6 @@ contract GHCToken is ERC1155, AccessControl {
         _baseURI = _newBaseURI;
     }
     
-    // Get all batches for a user
-    function getUserBatches(address _user) external view returns (uint256[] memory) {
-        // First count how many batches the user has
-        uint256 count = 0;
-        for (uint256 i = 1; i <= batchCounter; i++) {
-            if (balanceOf(_user, i) > 0) {
-                count++;
-            }
-        }
-        
-        // Create array with correct size
-        uint256[] memory userBatches = new uint256[](count);
-        uint256 index = 0;
-        
-        for (uint256 i = 1; i <= batchCounter; i++) {
-            if (balanceOf(_user, i) > 0) {
-                userBatches[index] = i;
-                index++;
-            }
-        }
-        
-        return userBatches;
-    }
-    
     // Role management functions (only governance can call)
     function grantRole(bytes32 role, address account) public override onlyRole(GOVERNANCE_ROLE) {
         _grantRole(role, account);
@@ -244,5 +248,117 @@ contract GHCToken is ERC1155, AccessControl {
     // Override supportsInterface for AccessControl
     function supportsInterface(bytes4 interfaceId) public view virtual override(ERC1155, AccessControl) returns (bool) {
         return super.supportsInterface(interfaceId);
+    }
+    
+    // Certification functions
+    function getUserBatches(address _user) internal view returns (uint256[] memory) {
+        // First count how many batches the user has
+        uint256 count = 0;
+        for (uint256 i = 1; i <= batchCounter; i++) {
+            if (balanceOf(_user, i) > 0) {
+                count++;
+            }
+        }
+        
+        // Create array with correct size
+        uint256[] memory userBatches = new uint256[](count);
+        uint256 index = 0;
+        
+        for (uint256 i = 1; i <= batchCounter; i++) {
+            if (balanceOf(_user, i) > 0) {
+                userBatches[index] = i;
+                index++;
+            }
+        }
+        
+        return userBatches;
+    }
+    
+    function getUserBatchesPublic(address _user) external view returns (uint256[] memory) {
+        return getUserBatches(_user);
+    }
+    
+    function getGradeFromCredits(uint256 _credits) public pure returns (CertificationGrade) {
+        if (_credits >= GRADE_A_THRESHOLD) return CertificationGrade.A;
+        if (_credits >= GRADE_B_THRESHOLD) return CertificationGrade.B;
+        if (_credits >= GRADE_C_THRESHOLD) return CertificationGrade.C;
+        if (_credits >= GRADE_D_THRESHOLD) return CertificationGrade.D;
+        revert("Insufficient credits for certification");
+    }
+    
+    function getCertificationGradeString(CertificationGrade _grade) public pure returns (string memory) {
+        if (_grade == CertificationGrade.A) return "A";
+        if (_grade == CertificationGrade.B) return "B";
+        if (_grade == CertificationGrade.C) return "C";
+        if (_grade == CertificationGrade.D) return "D";
+        return "Unknown";
+    }
+    
+    function issueCertification(address _producer, string memory _description) external onlyRole(CERTIFIER_ROLE) {
+        require(_producer != address(0), "Invalid producer address");
+        
+        // Calculate total credits for the producer
+        uint256[] memory userBatches = getUserBatches(_producer);
+        uint256 totalCredits = 0;
+        
+        for (uint256 i = 0; i < userBatches.length; i++) {
+            totalCredits += balanceOf(_producer, userBatches[i]);
+        }
+        
+        require(totalCredits > 0, "Producer has no credits");
+        
+        // Determine certification grade
+        CertificationGrade grade = getGradeFromCredits(totalCredits);
+        
+        // Create certification
+        certificationCounter++;
+        uint256 certificationId = certificationCounter;
+        
+        certifications[certificationId] = Certification({
+            id: certificationId,
+            producer: _producer,
+            certifier: msg.sender,
+            grade: grade,
+            totalCredits: totalCredits,
+            issuanceDate: block.timestamp,
+            description: _description,
+            isActive: true,
+            exists: true
+        });
+        
+        // Add to producer's certifications
+        producerCertifications[_producer].push(certificationId);
+        
+        // Add to certifier's issued certifications
+        certifierIssuedCertifications[msg.sender].push(certificationId);
+        
+        emit CertificationIssued(certificationId, _producer, msg.sender, grade, totalCredits);
+    }
+    
+    function revokeCertification(uint256 _certificationId) external {
+        require(certifications[_certificationId].exists, "Certification does not exist");
+        require(certifications[_certificationId].isActive, "Certification already revoked");
+        
+        Certification storage cert = certifications[_certificationId];
+        require(
+            msg.sender == cert.certifier || hasRole(GOVERNANCE_ROLE, msg.sender),
+            "Only issuing certifier or governance can revoke"
+        );
+        
+        cert.isActive = false;
+        emit CertificationRevoked(_certificationId, cert.producer, cert.certifier);
+    }
+    
+    function getCertification(uint256 _certificationId) external view returns (Certification memory) {
+        require(certifications[_certificationId].exists, "Certification does not exist");
+        return certifications[_certificationId];
+    }
+    
+    function getProducerCertifications(address _producer) external view returns (uint256[] memory) {
+        return producerCertifications[_producer];
+    }
+    
+    function getCertifierIssuedCertifications(address _certifier) external view returns (uint256[] memory) {
+        return certifierIssuedCertifications[_certifier];
     }
 }

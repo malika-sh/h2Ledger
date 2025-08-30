@@ -134,7 +134,7 @@ describe('GHCToken', function () {
       // Mint tokens to user1
       await ghcToken.mintBatch(batchId, user1.address, quantity);
 
-      const userBatches = await ghcToken.getUserBatches(user1.address);
+              const userBatches = await ghcToken.getUserBatchesPublic(user1.address);
       expect(userBatches).to.include(batchId);
     });
   });

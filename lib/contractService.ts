@@ -64,7 +64,7 @@ export class ContractService {
     if (!this.contract) throw new Error('Contract not initialized');
 
     try {
-      const userBatches = await this.contract.getUserBatches(userAddress);
+      const userBatches = await this.contract.getUserBatchesPublic(userAddress);
       let totalValue = 0;
 
       // Handle empty array case gracefully
@@ -81,7 +81,7 @@ export class ContractService {
       return totalValue;
     } catch (error) {
       console.error('Error getting portfolio value:', error);
-      // If getUserBatches fails, return 0 instead of throwing
+      // If getUserBatchesPublic fails, return 0 instead of throwing
       return 0;
     }
   }
@@ -95,7 +95,7 @@ export class ContractService {
       console.log('Contract address:', this.contract.target);
 
       const userBatches = await withRateLimit(
-        () => this.contract!.getUserBatches(userAddress),
+        () => this.contract!.getUserBatchesPublic(userAddress),
         100
       );
       console.log('User batches result:', userBatches);

@@ -51,6 +51,40 @@ export declare namespace GHCToken {
     issuer: string;
     exists: boolean;
   };
+
+  export type CertificationStruct = {
+    id: BigNumberish;
+    producer: AddressLike;
+    certifier: AddressLike;
+    grade: BigNumberish;
+    totalCredits: BigNumberish;
+    issuanceDate: BigNumberish;
+    description: string;
+    isActive: boolean;
+    exists: boolean;
+  };
+
+  export type CertificationStructOutput = [
+    id: bigint,
+    producer: string,
+    certifier: string,
+    grade: bigint,
+    totalCredits: bigint,
+    issuanceDate: bigint,
+    description: string,
+    isActive: boolean,
+    exists: boolean
+  ] & {
+    id: bigint;
+    producer: string;
+    certifier: string;
+    grade: bigint;
+    totalCredits: bigint;
+    issuanceDate: bigint;
+    description: string;
+    isActive: boolean;
+    exists: boolean;
+  };
 }
 
 export interface GHCTokenInterface extends Interface {
@@ -59,6 +93,10 @@ export interface GHCTokenInterface extends Interface {
       | "CERTIFIER_ROLE"
       | "DEFAULT_ADMIN_ROLE"
       | "GOVERNANCE_ROLE"
+      | "GRADE_A_THRESHOLD"
+      | "GRADE_B_THRESHOLD"
+      | "GRADE_C_THRESHOLD"
+      | "GRADE_D_THRESHOLD"
       | "MINT_TOKEN"
       | "PRODUCER_ROLE"
       | "RETIRE_TOKEN"
@@ -70,23 +108,34 @@ export interface GHCTokenInterface extends Interface {
       | "balanceOfBatch"
       | "batchCounter"
       | "batches"
+      | "certificationCounter"
+      | "certifications"
+      | "certifierIssuedCertifications"
       | "createBatch"
       | "getBatch"
       | "getBatchBalance"
       | "getBatchStatusString"
       | "getBatchTotalSupply"
+      | "getCertification"
+      | "getCertificationGradeString"
+      | "getCertifierIssuedCertifications"
+      | "getGradeFromCredits"
+      | "getProducerCertifications"
       | "getRoleAdmin"
-      | "getUserBatches"
+      | "getUserBatchesPublic"
       | "getUserRoles"
       | "grantRole"
       | "hasRole"
       | "isApprovedForAll"
+      | "issueCertification"
       | "mintBatch"
       | "mintedSupply"
       | "name"
+      | "producerCertifications"
       | "renounceRole"
       | "retireBatch"
       | "retiredSupply"
+      | "revokeCertification"
       | "revokeRole"
       | "safeBatchTransferFrom"
       | "safeTransferFrom"
@@ -103,6 +152,8 @@ export interface GHCTokenInterface extends Interface {
     nameOrSignatureOrTopic:
       | "ApprovalForAll"
       | "BatchCreated"
+      | "CertificationIssued"
+      | "CertificationRevoked"
       | "RoleAdminChanged"
       | "RoleGranted"
       | "RoleRevoked"
@@ -124,6 +175,22 @@ export interface GHCTokenInterface extends Interface {
   ): string;
   encodeFunctionData(
     functionFragment: "GOVERNANCE_ROLE",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "GRADE_A_THRESHOLD",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "GRADE_B_THRESHOLD",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "GRADE_C_THRESHOLD",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "GRADE_D_THRESHOLD",
     values?: undefined
   ): string;
   encodeFunctionData(
@@ -171,6 +238,18 @@ export interface GHCTokenInterface extends Interface {
     values: [BigNumberish]
   ): string;
   encodeFunctionData(
+    functionFragment: "certificationCounter",
+    values?: undefined
+  ): string;
+  encodeFunctionData(
+    functionFragment: "certifications",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "certifierIssuedCertifications",
+    values: [AddressLike, BigNumberish]
+  ): string;
+  encodeFunctionData(
     functionFragment: "createBatch",
     values: [BigNumberish, BigNumberish]
   ): string;
@@ -191,11 +270,31 @@ export interface GHCTokenInterface extends Interface {
     values: [BigNumberish]
   ): string;
   encodeFunctionData(
+    functionFragment: "getCertification",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getCertificationGradeString",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getCertifierIssuedCertifications",
+    values: [AddressLike]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getGradeFromCredits",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "getProducerCertifications",
+    values: [AddressLike]
+  ): string;
+  encodeFunctionData(
     functionFragment: "getRoleAdmin",
     values: [BytesLike]
   ): string;
   encodeFunctionData(
-    functionFragment: "getUserBatches",
+    functionFragment: "getUserBatchesPublic",
     values: [AddressLike]
   ): string;
   encodeFunctionData(
@@ -215,6 +314,10 @@ export interface GHCTokenInterface extends Interface {
     values: [AddressLike, AddressLike]
   ): string;
   encodeFunctionData(
+    functionFragment: "issueCertification",
+    values: [AddressLike, string]
+  ): string;
+  encodeFunctionData(
     functionFragment: "mintBatch",
     values: [BigNumberish, AddressLike, BigNumberish]
   ): string;
@@ -223,6 +326,10 @@ export interface GHCTokenInterface extends Interface {
     values: [BigNumberish]
   ): string;
   encodeFunctionData(functionFragment: "name", values?: undefined): string;
+  encodeFunctionData(
+    functionFragment: "producerCertifications",
+    values: [AddressLike, BigNumberish]
+  ): string;
   encodeFunctionData(
     functionFragment: "renounceRole",
     values: [BytesLike, AddressLike]
@@ -233,6 +340,10 @@ export interface GHCTokenInterface extends Interface {
   ): string;
   encodeFunctionData(
     functionFragment: "retiredSupply",
+    values: [BigNumberish]
+  ): string;
+  encodeFunctionData(
+    functionFragment: "revokeCertification",
     values: [BigNumberish]
   ): string;
   encodeFunctionData(
@@ -285,6 +396,22 @@ export interface GHCTokenInterface extends Interface {
     functionFragment: "GOVERNANCE_ROLE",
     data: BytesLike
   ): Result;
+  decodeFunctionResult(
+    functionFragment: "GRADE_A_THRESHOLD",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "GRADE_B_THRESHOLD",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "GRADE_C_THRESHOLD",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "GRADE_D_THRESHOLD",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(functionFragment: "MINT_TOKEN", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "PRODUCER_ROLE",
@@ -321,6 +448,18 @@ export interface GHCTokenInterface extends Interface {
   ): Result;
   decodeFunctionResult(functionFragment: "batches", data: BytesLike): Result;
   decodeFunctionResult(
+    functionFragment: "certificationCounter",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "certifications",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "certifierIssuedCertifications",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "createBatch",
     data: BytesLike
   ): Result;
@@ -338,11 +477,31 @@ export interface GHCTokenInterface extends Interface {
     data: BytesLike
   ): Result;
   decodeFunctionResult(
+    functionFragment: "getCertification",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getCertificationGradeString",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getCertifierIssuedCertifications",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getGradeFromCredits",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "getProducerCertifications",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
     functionFragment: "getRoleAdmin",
     data: BytesLike
   ): Result;
   decodeFunctionResult(
-    functionFragment: "getUserBatches",
+    functionFragment: "getUserBatchesPublic",
     data: BytesLike
   ): Result;
   decodeFunctionResult(
@@ -355,12 +514,20 @@ export interface GHCTokenInterface extends Interface {
     functionFragment: "isApprovedForAll",
     data: BytesLike
   ): Result;
+  decodeFunctionResult(
+    functionFragment: "issueCertification",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(functionFragment: "mintBatch", data: BytesLike): Result;
   decodeFunctionResult(
     functionFragment: "mintedSupply",
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "name", data: BytesLike): Result;
+  decodeFunctionResult(
+    functionFragment: "producerCertifications",
+    data: BytesLike
+  ): Result;
   decodeFunctionResult(
     functionFragment: "renounceRole",
     data: BytesLike
@@ -371,6 +538,10 @@ export interface GHCTokenInterface extends Interface {
   ): Result;
   decodeFunctionResult(
     functionFragment: "retiredSupply",
+    data: BytesLike
+  ): Result;
+  decodeFunctionResult(
+    functionFragment: "revokeCertification",
     data: BytesLike
   ): Result;
   decodeFunctionResult(functionFragment: "revokeRole", data: BytesLike): Result;
@@ -443,6 +614,56 @@ export namespace BatchCreatedEvent {
     tokenType: bigint;
     quantity: bigint;
     issuer: string;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
+}
+
+export namespace CertificationIssuedEvent {
+  export type InputTuple = [
+    certificationId: BigNumberish,
+    producer: AddressLike,
+    certifier: AddressLike,
+    grade: BigNumberish,
+    totalCredits: BigNumberish
+  ];
+  export type OutputTuple = [
+    certificationId: bigint,
+    producer: string,
+    certifier: string,
+    grade: bigint,
+    totalCredits: bigint
+  ];
+  export interface OutputObject {
+    certificationId: bigint;
+    producer: string;
+    certifier: string;
+    grade: bigint;
+    totalCredits: bigint;
+  }
+  export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
+  export type Filter = TypedDeferredTopicFilter<Event>;
+  export type Log = TypedEventLog<Event>;
+  export type LogDescription = TypedLogDescription<Event>;
+}
+
+export namespace CertificationRevokedEvent {
+  export type InputTuple = [
+    certificationId: BigNumberish,
+    producer: AddressLike,
+    certifier: AddressLike
+  ];
+  export type OutputTuple = [
+    certificationId: bigint,
+    producer: string,
+    certifier: string
+  ];
+  export interface OutputObject {
+    certificationId: bigint;
+    producer: string;
+    certifier: string;
   }
   export type Event = TypedContractEvent<InputTuple, OutputTuple, OutputObject>;
   export type Filter = TypedDeferredTopicFilter<Event>;
@@ -687,6 +908,14 @@ export interface GHCToken extends BaseContract {
 
   GOVERNANCE_ROLE: TypedContractMethod<[], [string], "view">;
 
+  GRADE_A_THRESHOLD: TypedContractMethod<[], [bigint], "view">;
+
+  GRADE_B_THRESHOLD: TypedContractMethod<[], [bigint], "view">;
+
+  GRADE_C_THRESHOLD: TypedContractMethod<[], [bigint], "view">;
+
+  GRADE_D_THRESHOLD: TypedContractMethod<[], [bigint], "view">;
+
   MINT_TOKEN: TypedContractMethod<[], [bigint], "view">;
 
   PRODUCER_ROLE: TypedContractMethod<[], [string], "view">;
@@ -731,6 +960,42 @@ export interface GHCToken extends BaseContract {
     "view"
   >;
 
+  certificationCounter: TypedContractMethod<[], [bigint], "view">;
+
+  certifications: TypedContractMethod<
+    [arg0: BigNumberish],
+    [
+      [
+        bigint,
+        string,
+        string,
+        bigint,
+        bigint,
+        bigint,
+        string,
+        boolean,
+        boolean
+      ] & {
+        id: bigint;
+        producer: string;
+        certifier: string;
+        grade: bigint;
+        totalCredits: bigint;
+        issuanceDate: bigint;
+        description: string;
+        isActive: boolean;
+        exists: boolean;
+      }
+    ],
+    "view"
+  >;
+
+  certifierIssuedCertifications: TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
+    "view"
+  >;
+
   createBatch: TypedContractMethod<
     [_tokenType: BigNumberish, _quantity: BigNumberish],
     [bigint],
@@ -761,9 +1026,43 @@ export interface GHCToken extends BaseContract {
     "view"
   >;
 
+  getCertification: TypedContractMethod<
+    [_certificationId: BigNumberish],
+    [GHCToken.CertificationStructOutput],
+    "view"
+  >;
+
+  getCertificationGradeString: TypedContractMethod<
+    [_grade: BigNumberish],
+    [string],
+    "view"
+  >;
+
+  getCertifierIssuedCertifications: TypedContractMethod<
+    [_certifier: AddressLike],
+    [bigint[]],
+    "view"
+  >;
+
+  getGradeFromCredits: TypedContractMethod<
+    [_credits: BigNumberish],
+    [bigint],
+    "view"
+  >;
+
+  getProducerCertifications: TypedContractMethod<
+    [_producer: AddressLike],
+    [bigint[]],
+    "view"
+  >;
+
   getRoleAdmin: TypedContractMethod<[role: BytesLike], [string], "view">;
 
-  getUserBatches: TypedContractMethod<[_user: AddressLike], [bigint[]], "view">;
+  getUserBatchesPublic: TypedContractMethod<
+    [_user: AddressLike],
+    [bigint[]],
+    "view"
+  >;
 
   getUserRoles: TypedContractMethod<[_user: AddressLike], [string[]], "view">;
 
@@ -785,6 +1084,12 @@ export interface GHCToken extends BaseContract {
     "view"
   >;
 
+  issueCertification: TypedContractMethod<
+    [_producer: AddressLike, _description: string],
+    [void],
+    "nonpayable"
+  >;
+
   mintBatch: TypedContractMethod<
     [_batchId: BigNumberish, _to: AddressLike, _quantity: BigNumberish],
     [void],
@@ -794,6 +1099,12 @@ export interface GHCToken extends BaseContract {
   mintedSupply: TypedContractMethod<[arg0: BigNumberish], [bigint], "view">;
 
   name: TypedContractMethod<[], [string], "view">;
+
+  producerCertifications: TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
+    "view"
+  >;
 
   renounceRole: TypedContractMethod<
     [role: BytesLike, callerConfirmation: AddressLike],
@@ -808,6 +1119,12 @@ export interface GHCToken extends BaseContract {
   >;
 
   retiredSupply: TypedContractMethod<[arg0: BigNumberish], [bigint], "view">;
+
+  revokeCertification: TypedContractMethod<
+    [_certificationId: BigNumberish],
+    [void],
+    "nonpayable"
+  >;
 
   revokeRole: TypedContractMethod<
     [role: BytesLike, account: AddressLike],
@@ -884,6 +1201,18 @@ export interface GHCToken extends BaseContract {
     nameOrSignature: "GOVERNANCE_ROLE"
   ): TypedContractMethod<[], [string], "view">;
   getFunction(
+    nameOrSignature: "GRADE_A_THRESHOLD"
+  ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
+    nameOrSignature: "GRADE_B_THRESHOLD"
+  ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
+    nameOrSignature: "GRADE_C_THRESHOLD"
+  ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
+    nameOrSignature: "GRADE_D_THRESHOLD"
+  ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
     nameOrSignature: "MINT_TOKEN"
   ): TypedContractMethod<[], [bigint], "view">;
   getFunction(
@@ -939,6 +1268,45 @@ export interface GHCToken extends BaseContract {
     "view"
   >;
   getFunction(
+    nameOrSignature: "certificationCounter"
+  ): TypedContractMethod<[], [bigint], "view">;
+  getFunction(
+    nameOrSignature: "certifications"
+  ): TypedContractMethod<
+    [arg0: BigNumberish],
+    [
+      [
+        bigint,
+        string,
+        string,
+        bigint,
+        bigint,
+        bigint,
+        string,
+        boolean,
+        boolean
+      ] & {
+        id: bigint;
+        producer: string;
+        certifier: string;
+        grade: bigint;
+        totalCredits: bigint;
+        issuanceDate: bigint;
+        description: string;
+        isActive: boolean;
+        exists: boolean;
+      }
+    ],
+    "view"
+  >;
+  getFunction(
+    nameOrSignature: "certifierIssuedCertifications"
+  ): TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
+    "view"
+  >;
+  getFunction(
     nameOrSignature: "createBatch"
   ): TypedContractMethod<
     [_tokenType: BigNumberish, _quantity: BigNumberish],
@@ -966,10 +1334,29 @@ export interface GHCToken extends BaseContract {
     nameOrSignature: "getBatchTotalSupply"
   ): TypedContractMethod<[_batchId: BigNumberish], [bigint], "view">;
   getFunction(
+    nameOrSignature: "getCertification"
+  ): TypedContractMethod<
+    [_certificationId: BigNumberish],
+    [GHCToken.CertificationStructOutput],
+    "view"
+  >;
+  getFunction(
+    nameOrSignature: "getCertificationGradeString"
+  ): TypedContractMethod<[_grade: BigNumberish], [string], "view">;
+  getFunction(
+    nameOrSignature: "getCertifierIssuedCertifications"
+  ): TypedContractMethod<[_certifier: AddressLike], [bigint[]], "view">;
+  getFunction(
+    nameOrSignature: "getGradeFromCredits"
+  ): TypedContractMethod<[_credits: BigNumberish], [bigint], "view">;
+  getFunction(
+    nameOrSignature: "getProducerCertifications"
+  ): TypedContractMethod<[_producer: AddressLike], [bigint[]], "view">;
+  getFunction(
     nameOrSignature: "getRoleAdmin"
   ): TypedContractMethod<[role: BytesLike], [string], "view">;
   getFunction(
-    nameOrSignature: "getUserBatches"
+    nameOrSignature: "getUserBatchesPublic"
   ): TypedContractMethod<[_user: AddressLike], [bigint[]], "view">;
   getFunction(
     nameOrSignature: "getUserRoles"
@@ -996,6 +1383,13 @@ export interface GHCToken extends BaseContract {
     "view"
   >;
   getFunction(
+    nameOrSignature: "issueCertification"
+  ): TypedContractMethod<
+    [_producer: AddressLike, _description: string],
+    [void],
+    "nonpayable"
+  >;
+  getFunction(
     nameOrSignature: "mintBatch"
   ): TypedContractMethod<
     [_batchId: BigNumberish, _to: AddressLike, _quantity: BigNumberish],
@@ -1008,6 +1402,13 @@ export interface GHCToken extends BaseContract {
   getFunction(
     nameOrSignature: "name"
   ): TypedContractMethod<[], [string], "view">;
+  getFunction(
+    nameOrSignature: "producerCertifications"
+  ): TypedContractMethod<
+    [arg0: AddressLike, arg1: BigNumberish],
+    [bigint],
+    "view"
+  >;
   getFunction(
     nameOrSignature: "renounceRole"
   ): TypedContractMethod<
@@ -1025,6 +1426,13 @@ export interface GHCToken extends BaseContract {
   getFunction(
     nameOrSignature: "retiredSupply"
   ): TypedContractMethod<[arg0: BigNumberish], [bigint], "view">;
+  getFunction(
+    nameOrSignature: "revokeCertification"
+  ): TypedContractMethod<
+    [_certificationId: BigNumberish],
+    [void],
+    "nonpayable"
+  >;
   getFunction(
     nameOrSignature: "revokeRole"
   ): TypedContractMethod<
@@ -1106,6 +1514,20 @@ export interface GHCToken extends BaseContract {
     BatchCreatedEvent.InputTuple,
     BatchCreatedEvent.OutputTuple,
     BatchCreatedEvent.OutputObject
+  >;
+  getEvent(
+    key: "CertificationIssued"
+  ): TypedContractEvent<
+    CertificationIssuedEvent.InputTuple,
+    CertificationIssuedEvent.OutputTuple,
+    CertificationIssuedEvent.OutputObject
+  >;
+  getEvent(
+    key: "CertificationRevoked"
+  ): TypedContractEvent<
+    CertificationRevokedEvent.InputTuple,
+    CertificationRevokedEvent.OutputTuple,
+    CertificationRevokedEvent.OutputObject
   >;
   getEvent(
     key: "RoleAdminChanged"
@@ -1192,6 +1614,28 @@ export interface GHCToken extends BaseContract {
       BatchCreatedEvent.InputTuple,
       BatchCreatedEvent.OutputTuple,
       BatchCreatedEvent.OutputObject
+    >;
+
+    "CertificationIssued(uint256,address,address,uint8,uint256)": TypedContractEvent<
+      CertificationIssuedEvent.InputTuple,
+      CertificationIssuedEvent.OutputTuple,
+      CertificationIssuedEvent.OutputObject
+    >;
+    CertificationIssued: TypedContractEvent<
+      CertificationIssuedEvent.InputTuple,
+      CertificationIssuedEvent.OutputTuple,
+      CertificationIssuedEvent.OutputObject
+    >;
+
+    "CertificationRevoked(uint256,address,address)": TypedContractEvent<
+      CertificationRevokedEvent.InputTuple,
+      CertificationRevokedEvent.OutputTuple,
+      CertificationRevokedEvent.OutputObject
+    >;
+    CertificationRevoked: TypedContractEvent<
+      CertificationRevokedEvent.InputTuple,
+      CertificationRevokedEvent.OutputTuple,
+      CertificationRevokedEvent.OutputObject
     >;
 
     "RoleAdminChanged(bytes32,bytes32,bytes32)": TypedContractEvent<
