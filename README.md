@@ -59,7 +59,7 @@ H2Ledger isn’t just another carbon-credit tool — it’s a **complete ecosyst
 ![Dashboard](https://i.ibb.co/sdykL6LC/Screenshot-2025-08-30-170937.png)
 
 **2. Issue New Credits**
-![Issue New Credits](https://i.ibb.co/LhRrzrGN/issue-new.png)
+![Issue New Credits](https://i.ibb.co/r22QH2mD/Whats-App-Image-2025-08-31-at-10-16-15-125d9fa6.jpg)
 
 **3. Live Ledger Feed**
 ![Live Ledger Feed](https://i.ibb.co/pBX6twxC/live-ledger-feed.png)
